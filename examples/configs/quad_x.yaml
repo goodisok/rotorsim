@@ -1,0 +1,58 @@
+# ============================================================
+# rotorsim quad_x.yaml — Standard Quadrotor X (PX4 iris.sdf)
+# ============================================================
+# Units: SI (m, kg, s, rad, N, Nm)
+# This file defines the complete physical model for simulation.
+# All sections marked [H]–[S] correspond to SPEC v1.0 modules.
+
+# ── [A] Core ────────────────────────────────────────────────
+rigid_body:
+  mass: 1.5                # kg, IRIS+ mass
+  inertia:                 # kg·m², diagonal tensor
+    Ixx: 0.029125
+    Iyy: 0.029125
+    Izz: 0.055225
+
+# ── [D] Integration ─────────────────────────────────────────
+integration:
+  method: rk4              # rk4 | euler | midpoint
+  dt: 0.001                # time step (s), 1000 Hz
+
+# ── [G] Propulsion ──────────────────────────────────────────
+# L1: constant kf/km — thrust = kf * ω², torque = km * ω²
+motor:
+  count: 4
+  kf: 8.54858e-6           # thrust coefficient (N·s²/rad²)
+  km: 1.6e-7               # torque coefficient (Nm·s²/rad²)
+  tau: 0.02                # motor time constant (s)
+  min_rpm: 100             # idle
+  max_rpm: 1100            # max RPM (≈ 115 rad/s)
+
+# ── [F] Geometry + Layout ───────────────────────────────────
+layout:
+  type: quad_x             # quad_x | quad_+ | hex_x | coaxial_x
+  arm_length: 0.255        # m, motor-to-CoM horizontal
+  arm_angle: 45.0          # degrees, front arm from +x axis
+  # Derived from type+arm_length+arm_angle:
+  #   M0: ( 0.180,  0.180, 0)  front-right
+  #   M1: (-0.180,  0.180, 0)  front-left
+  #   M2: (-0.180, -0.180, 0)  rear-left
+  #   M3: ( 0.180, -0.180, 0)  rear-right
+
+# ── [H] Standard Forces ─────────────────────────────────────
+# gravity: [0, 0, -mass * g] in world NED → body frame
+gravity:
+  g: 9.80665
+
+# ── [K] Body Drag (L1: plate model) ─────────────────────────
+body_drag:
+  Cd: [0.5, 0.5, 1.2]      # frontal, lateral, vertical
+  area: [0.1, 0.1, 0.05]   # m², projected area per axis
+
+# ── [C] Initial conditions ──────────────────────────────────
+initial:
+  pos: [0.0, 0.0, 0.0]     # NED (m)
+  vel: [0.0, 0.0, 0.0]     # (m/s)
+  att: [0.0, 0.0, 0.0]     # Euler ZYX (rad): yaw, pitch, roll
+  ang_vel: [0.0, 0.0, 0.0] # body angular velocity (rad/s)
+  motor_rpm: [0, 0, 0, 0]  # initial RPM
